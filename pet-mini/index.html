@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>宠物小程序原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; background: #e9e6e1; color: #2c2a27; }
+  .app { max-width: 390px; margin: 0 auto; min-height: 100vh; background: #f6f4f1; position: relative; padding-bottom: 78px; }
+  .status { height: 28px; }
+  .nav { height: 44px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600; }
+  .nav .back { position: absolute; left: 14px; border: 0; background: none; font-size: 22px; color: #2c2a27; display: none; }
+  .nav.sub .back { display: block; }
+  .capsule { position: absolute; right: 12px; top: 8px; width: 78px; height: 28px; border-radius: 16px; border: 1px solid #e4dfd8; background: #fff; display: flex; align-items: center; justify-content: space-around; color: #333; font-size: 14px; }
+  .view { display: none; padding: 4px 14px 12px; }
+  .view.on { display: block; }
+  .search { background: #fff; border-radius: 18px; padding: 10px 14px; color: #b0aaa2; font-size: 13px; margin-bottom: 12px; }
+  .carousel { position: relative; height: 148px; border-radius: 16px; overflow: hidden; background: #e39a62; }
+  .track { display: flex; height: 100%; transition: transform .35s ease; }
+  .slide { min-width: 100%; padding: 26px 20px; color: #fff; }
+  .slide h2 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .slide p { font-size: 13px; opacity: .95; }
+  .pill { display: inline-block; margin-top: 12px; background: rgba(255,255,255,.28); border-radius: 12px; padding: 3px 10px; font-size: 12px; }
+  .s2 { background: #d8894e; }
+  .s3 { background: #c97b55; }
+  .dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 5px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
+  .dots i.on { width: 14px; border-radius: 4px; background: #fff; }
+  .icons { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-radius: 16px; padding: 14px 6px 12px; margin-top: 12px; text-align: center; }
+  .icons button { border: 0; background: none; font: inherit; }
+  .circle { width: 42px; height: 42px; border-radius: 50%; background: #f3e4d4; margin: 0 auto 6px; }
+  .icons span { font-size: 12px; color: #5e5952; }
+  .sec { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 10px; }
+  .sec h3 { font-size: 16px; }
+  .sec span { font-size: 12px; color: #b0aaa2; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: #fff; border-radius: 14px; overflow: hidden; }
+  .ph { height: 108px; background: #efe6da; display: flex; align-items: center; justify-content: center; color: #cbbba8; font-size: 13px; }
+  .card .info { padding: 8px 10px 12px; }
+  .card .name { font-size: 13px; }
+  .price { color: #e07a3d; font-size: 14px; margin-top: 4px; font-weight: 600; }
+  .cats { display: flex; gap: 8px; margin-bottom: 12px; }
+  .cat { border: 0; background: #fff; border-radius: 16px; padding: 6px 14px; font-size: 13px; color: #6d675f; }
+  .cat.on { background: #e8924f; color: #fff; }
+  .who { display: flex; align-items: center; gap: 12px; padding: 8px 4px 14px; }
+  .avatar { width: 58px; height: 58px; border-radius: 50%; background: #e4ddd4; }
+  .who b { font-size: 17px; }
+  .who small { display: block; color: #b0aaa2; margin-top: 4px; font-size: 12px; }
+  .member { background: #3a2c24; color: #f3e0c8; border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .member b { font-size: 16px; }
+  .member small { display: block; margin-top: 4px; opacity: .75; font-size: 12px; }
+  .member button { border: 0; background: #f0d3a8; color: #3a2c24; border-radius: 14px; padding: 6px 12px; font-size: 12px; }
+  .panel { background: #fff; border-radius: 16px; margin-top: 12px; padding: 14px 6px 12px; }
+  .panel .hd { display: flex; justify-content: space-between; padding: 0 10px 12px; font-size: 14px; }
+  .panel .hd span { color: #b0aaa2; font-size: 12px; }
+  .orders { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+  .orders button, .list button { border: 0; background: none; font: inherit; width: 100%; }
+  .sq { width: 28px; height: 28px; border-radius: 8px; background: #f3e4d4; margin: 0 auto 6px; }
+  .orders .lab { font-size: 12px; color: #5e5952; }
+  .list { background: #fff; border-radius: 16px; margin-top: 12px; overflow: hidden; }
+  .list button { display: flex; align-items: center; gap: 10px; padding: 14px 14px; border-bottom: 1px solid #f3efe9; text-align: left; font-size: 14px; }
+  .list button:last-child { border-bottom: 0; }
+  .list .sq { margin: 0; width: 22px; height: 22px; }
+  .list .arrow { margin-left: auto; color: #cfc8be; }
+  .tabs3 { display: flex; gap: 18px; padding: 4px 4px 12px; font-size: 14px; color: #9a948c; }
+  .tabs3 button { border: 0; background: none; font: inherit; color: inherit; }
+  .tabs3 button.on { color: #e07a3d; font-weight: 600; }
+  .coupon { display: flex; background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  .coupon .amt { width: 92px; background: #f8e6d4; color: #e07a3d; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 6px; }
+  .coupon .amt b { font-size: 18px; }
+  .coupon .amt small { font-size: 11px; margin-top: 2px; }
+  .coupon .meta { flex: 1; padding: 14px 12px; }
+  .coupon .meta b { font-size: 14px; }
+  .coupon .meta small { display: block; color: #b0aaa2; margin-top: 4px; font-size: 12px; }
+  .use { align-self: center; margin-right: 12px; border: 1px solid #e8924f; color: #e07a3d; background: #fff; border-radius: 14px; padding: 4px 10px; font-size: 12px; }
+  .cart-item { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .cart-item .ph { width: 64px; height: 64px; border-radius: 8px; flex: 0 0 auto; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; background: #e8924f; flex: 0 0 auto; }
+  .grow { flex: 1; }
+  .qty { color: #8a847c; font-size: 13px; }
+  .checkout { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 390px; height: 62px; background: #fff; display: none; align-items: center; padding: 0 14px; gap: 8px; border-top: 1px solid #eee8e0; z-index: 6; }
+  .checkout.on { display: flex; }
+  .checkout .sum { margin-left: auto; color: #e07a3d; font-size: 13px; }
+  .checkout .pay { border: 0; background: #e07a3d; color: #fff; border-radius: 16px; padding: 8px 16px; font-size: 13px; }
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 390px; height: 64px; background: #fff; display: flex; border-top: 1px solid #eee8e0; z-index: 5; }
+  .tabbar.hide { display: none; }
+  .tabbar button { flex: 1; border: 0; background: none; color: #b0aaa2; font-size: 11px; }
+  .tabbar .ico { display: block; width: 22px; height: 22px; border-radius: 7px; background: #e4ddd4; margin: 0 auto 3px; }
+  .tabbar button.on { color: #e07a3d; }
+  .tabbar button.on .ico { background: #e8924f; }
+  .empty { text-align: center; color: #b0aaa2; font-size: 13px; padding: 48px 16px; }
+  .note { text-align: center; color: #c2bbb2; font-size: 11px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="status"></div>
+  <div class="nav" id="nav"><button class="back" id="back">‹</button><span id="title">首页</span><div class="capsule">•••　○</div></div>
+
+  <section class="view on" id="home">
+    <div class="search">搜索狗粮、用品</div>
+    <div class="carousel" id="carousel">
+      <div class="track" id="track">
+        <div class="slide"><h2>活动标题</h2><p>活动内容由后台配置</p><span class="pill">左右划动查看</span></div>
+        <div class="slide s2"><h2>新会员领券</h2><p>优惠券由后台发放</p><span class="pill">左右划动查看</span></div>
+        <div class="slide s3"><h2>狗粮满减</h2><p>换活动不用改页面</p><span class="pill">左右划动查看</span></div>
+      </div>
+      <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="icons">
+      <button data-go="mall" data-cat="狗粮"><div class="circle"></div><span>狗粮</span></button>
+      <button data-go="mall" data-cat="零食"><div class="circle"></div><span>零食</span></button>
+      <button data-go="mall" data-cat="用品"><div class="circle"></div><span>用品</span></button>
+      <button data-go="coupon"><div class="circle"></div><span>领券</span></button>
+    </div>
+    <div class="sec"><h3>推荐商品</h3><span>更多 ›</span></div>
+    <div class="grid" id="homeGrid"></div>
+    <p class="note">示例内容，方便先看页面和跳转</p>
+  </section>
+
+  <section class="view" id="mall">
+    <div class="search">搜索狗粮、用品</div>
+    <div class="cats" id="cats">
+      <button class="cat on" data-cat="全类">全类</button>
+      <button class="cat" data-cat="狗粮">狗粮</button>
+      <button class="cat" data-cat="零食">零食</button>
+      <button class="cat" data-cat="用品">用品</button>
+    </div>
+    <div class="grid" id="mallGrid"></div>
+  </section>
+
+  <section class="view" id="mine">
+    <div class="who"><div class="avatar"></div><div><b>微信昵称</b><small>点击登录</small></div></div>
+    <div class="member"><div><b>会员中心</b><small>会员权益由后台配置</small></div><button data-go="member">查看 ›</button></div>
+    <div class="panel">
+      <div class="hd"><b>我的订单</b><span data-go="orders">全部订单 ›</span></div>
+      <div class="orders">
+        <button data-go="pay"><div class="sq"></div><div class="lab">待付款</div></button>
+        <button data-go="recv"><div class="sq"></div><div class="lab">待收货</div></button>
+        <button data-go="use"><div class="sq"></div><div class="lab">待使用</div></button>
+        <button data-go="after"><div class="sq"></div><div class="lab">退换/售后</div></button>
+      </div>
+    </div>
+    <div class="list">
+      <button data-go="coupon"><div class="sq"></div>优惠券<span class="arrow">›</span></button>
+      <button data-go="cart"><div class="sq"></div>购物车<span class="arrow">›</span></button>
+      <button data-go="history"><div class="sq"></div>浏览记录<span class="arrow">›</span></button>
+      <button data-go="service"><div class="sq"></div>联系客服<span class="arrow">›</span></button>
+    </div>
+  </section>
+
+  <section class="view" id="coupon">
+    <div class="tabs3" id="couponTabs">
+      <button class="on">未使用</button><button>已使用</button><button>已过期</button>
+    </div>
+    <div id="couponList">
+      <div class="coupon"><div class="amt"><b>面额</b><small>使用门槛</small></div><div class="meta"><b>优惠券名称</b><small>有效期由后台配置</small></div><button class="use">去使用</button></div>
+      <div class="coupon"><div class="amt"><b>面额</b><small>使用门槛</small></div><div class="meta"><b>优惠券名称</b><small>有效期由后台配置</small></div><button class="use">去使用</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="cart">
+    <div class="cart-item"><div class="radio"></div><div class="ph">商品图</div><div class="grow"><div>商品名称</div><div class="price">价格</div></div><div class="qty">− 1 +</div></div>
+    <div class="cart-item"><div class="radio"></div><div class="ph">商品图</div><div class="grow"><div>商品名称</div><div class="price">价格</div></div><div class="qty">− 1 +</div></div>
+  </section>
+
+  <section class="view" id="plain"><div class="empty" id="plainText"></div></section>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <button class="on" data-tab="home"><span class="ico"></span>首页</button>
+  <button data-tab="mall"><span class="ico"></span>商城</button>
+  <button data-tab="mine"><span class="ico"></span>我的</button>
+</nav>
+<div class="checkout" id="checkout"><div class="radio"></div><span>全选</span><span class="sum">合计</span><button class="pay">去结算</button></div>
+
+<script>
+const products = [
+  { name: "商品名称", cat: "狗粮" },
+  { name: "商品名称", cat: "零食" },
+  { name: "商品名称", cat: "用品" },
+  { name: "商品名称", cat: "狗粮" },
+  { name: "商品名称", cat: "零食" },
+  { name: "商品名称", cat: "用品" }
+];
+const card = () => `<article class="card"><div class="ph">商品图</div><div class="info"><div class="name">商品名称</div><div class="price">价格</div></div></article>`;
+document.getElementById("homeGrid").innerHTML = products.slice(0, 4).map(card).join("");
+function renderMall(cat) {
+  const list = products.filter(p => cat === "全类" || p.cat === cat);
+  document.getElementById("mallGrid").innerHTML = list.map(card).join("");
+}
+renderMall("全类");
+
+const titles = { home: "首页", mall: "商城", mine: "我的", coupon: "优惠券", cart: "购物车", member: "会员中心", orders: "全部订单", pay: "待付款", recv: "待收货", use: "待使用", after: "退换/售后", history: "浏览记录", service: "联系客服" };
+const plain = {
+  member: "会员权益由后台配置。这里先留入口。",
+  orders: "全部订单会显示在这里。",
+  pay: "待付款的订单会显示在这里。",
+  recv: "待收货的订单会显示在这里。",
+  use: "已购买、还没使用的内容会显示在这里。",
+  after: "退换和售后申请会显示在这里。",
+  history: "浏览过的商品会显示在这里。",
+  service: "联系客服的入口在这里。"
+};
+let stack = ["home"];
+function paint() {
+  const id = stack[stack.length - 1];
+  const main = ["home", "mall", "mine"].includes(id);
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  const view = plain[id] ? "plain" : id;
+  document.getElementById(view).classList.add("on");
+  if (plain[id]) document.getElementById("plainText").textContent = plain[id];
+  document.getElementById("title").textContent = titles[id];
+  document.getElementById("nav").classList.toggle("sub", !main);
+  document.getElementById("tabbar").classList.toggle("hide", !main || id === "cart");
+  document.getElementById("checkout").classList.toggle("on", id === "cart");
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  window.scrollTo(0, 0);
+}
+function go(id, replaceTab) {
+  if (replaceTab) stack = [id];
+  else if (stack[stack.length - 1] !== id) stack.push(id);
+  paint();
+}
+document.getElementById("tabbar").onclick = e => {
+  const b = e.target.closest("button");
+  if (b) go(b.dataset.tab, true);
+};
+document.getElementById("back").onclick = () => { if (stack.length > 1) stack.pop(); paint(); };
+document.body.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (!b) return;
+  if (b.dataset.cat) {
+    document.querySelectorAll(".cat").forEach(c => c.classList.toggle("on", c.dataset.cat === b.dataset.cat));
+    renderMall(b.dataset.cat);
+  }
+  go(b.dataset.go, ["mall"].includes(b.dataset.go));
+});
+document.getElementById("cats").onclick = e => {
+  const b = e.target.closest(".cat");
+  if (!b) return;
+  document.querySelectorAll(".cat").forEach(c => c.classList.remove("on"));
+  b.classList.add("on");
+  renderMall(b.dataset.cat);
+};
+document.getElementById("couponTabs").onclick = e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  [...e.currentTarget.children].forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+};
+
+let idx = 0, startX = 0;
+const track = document.getElementById("track");
+const dots = [...document.querySelectorAll("#dots i")];
+function show(i) {
+  idx = (i + 3) % 3;
+  track.style.transform = "translateX(" + (-idx * 100) + "%)";
+  dots.forEach((d, n) => d.classList.toggle("on", n === idx));
+}
+setInterval(() => show(idx + 1), 3400);
+const car = document.getElementById("carousel");
+car.addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
+car.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - startX;
+  if (dx < -30) show(idx + 1);
+  if (dx > 30) show(idx - 1);
+});
+car.addEventListener("mousedown", e => startX = e.clientX);
+car.addEventListener("mouseup", e => {
+  const dx = e.clientX - startX;
+  if (dx < -30) show(idx + 1);
+  if (dx > 30) show(idx - 1);
+});
+</script>
+</body>
+</html>
