@@ -10,8 +10,9 @@
   .app { max-width: 390px; margin: 0 auto; min-height: 100vh; background: #f6f4f1; position: relative; padding-bottom: 78px; }
   .status { height: 28px; }
   .nav { height: 44px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600; }
-  .nav .back { position: absolute; left: 14px; border: 0; background: none; font-size: 22px; color: #2c2a27; display: none; }
-  .nav.sub .back { display: block; }
+  .nav .back { position: absolute; left: 10px; border: 0; background: #fff; color: #2c2a27; display: none; align-items: center; gap: 2px; height: 32px; padding: 0 12px 0 8px; border-radius: 16px; font-size: 15px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .nav .back .chev { font-size: 22px; line-height: 1; margin-top: -1px; }
+  .nav.show-back .back { display: flex; }
   .capsule { position: absolute; right: 12px; top: 8px; width: 78px; height: 28px; border-radius: 16px; border: 1px solid #e4dfd8; background: #fff; display: flex; align-items: center; justify-content: space-around; color: #333; font-size: 14px; }
   .view { display: none; padding: 4px 14px 12px; }
   .view.on { display: block; }
@@ -99,7 +100,7 @@
 <body>
 <div class="app">
   <div class="status"></div>
-  <div class="nav" id="nav"><button class="back" id="back">‹</button><span id="title">首页</span><div class="capsule">•••　○</div></div>
+  <div class="nav" id="nav"><button class="back" id="back"><span class="chev">‹</span>返回</button><span id="title">首页</span><div class="capsule">•••　○</div></div>
 
   <section class="view on" id="home">
     <div class="search">搜索狗粮、用品</div>
@@ -217,7 +218,7 @@ function paint() {
   document.getElementById(view).classList.add("on");
   if (plain[id]) document.getElementById("plainText").textContent = plain[id];
   document.getElementById("title").textContent = titles[id];
-  document.getElementById("nav").classList.toggle("sub", !main);
+  document.getElementById("nav").classList.toggle("show-back", id !== "home");
   document.getElementById("tabbar").classList.toggle("hide", !main || id === "cart");
   document.getElementById("checkout").classList.toggle("on", id === "cart");
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
@@ -232,7 +233,11 @@ document.getElementById("tabbar").onclick = e => {
   const b = e.target.closest("button");
   if (b) go(b.dataset.tab, true);
 };
-document.getElementById("back").onclick = () => { if (stack.length > 1) stack.pop(); paint(); };
+document.getElementById("back").onclick = () => {
+  if (stack.length > 1) stack.pop();
+  else stack = ["home"];
+  paint();
+};
 document.body.addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (!b) return;
