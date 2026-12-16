@@ -125,10 +125,60 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
         </table>
       </section>
 
-      <section class="page" id="products"><div class="hold">商品管理还没画，这一页先空着。</div></section>
-      <section class="page" id="after"><div class="hold">售后处理还没画，这一页先空着。</div></section>
-      <section class="page" id="members"><div class="hold">会员管理还没画，这一页先空着。</div></section>
-      <section class="page" id="service"><div class="hold">客服设置还没画，这一页先空着。</div></section>
+      <section class="page" id="products">
+        <div class="bar">
+          <div class="search">搜索商品名称</div>
+          <div style="display:flex;gap:8px"><div class="search" style="width:120px">全部分类 ▾</div><button class="btn" type="button">+ 新增商品</button></div>
+        </div>
+        <table>
+          <tr><th>图片</th><th>商品名称</th><th>分类</th><th>价格</th><th>库存</th><th>状态</th><th>操作</th></tr>
+          <tr><td><div class="sq"></div></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
+          <tr><td><div class="sq"></div></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
+          <tr><td><div class="sq"></div></td><td>商品名称</td><td>零食</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
+          <tr><td><div class="sq"></div></td><td>商品名称</td><td>用品</td><td>价格</td><td>库存</td><td class="off">已下架</td><td><button class="link">编辑</button><button class="link shelf">上架</button></td></tr>
+          <tr><td><div class="sq"></div></td><td>商品名称</td><td>用品</td><td>价格</td><td>库存</td><td class="off">已下架</td><td><button class="link">编辑</button><button class="link shelf">上架</button></td></tr>
+        </table>
+      </section>
+
+      <section class="page" id="after">
+        <div class="bar">
+          <div class="search">搜索订单号</div>
+          <div class="filters" id="afterFilters">
+            <button class="on" data-st="待处理">待处理</button>
+            <button data-st="已同意">已同意</button>
+            <button data-st="已拒绝">已拒绝</button>
+            <button data-st="已完成">已完成</button>
+          </div>
+        </div>
+        <table>
+          <tr><th>订单号</th><th>商品</th><th>类型</th><th>原因</th><th>退款金额</th><th>状态</th><th>操作</th></tr>
+          <tr data-st="待处理"><td>订单号</td><td><div class="sq"></div></td><td>仅退款</td><td>申请原因</td><td>金额</td><td>待处理</td><td><button class="link">同意</button><button class="link">拒绝</button></td></tr>
+          <tr data-st="待处理"><td>订单号</td><td><div class="sq"></div></td><td>退货退款</td><td>申请原因</td><td>金额</td><td>待处理</td><td><button class="link">同意</button><button class="link">拒绝</button></td></tr>
+          <tr data-st="已同意"><td>订单号</td><td><div class="sq"></div></td><td>换货</td><td>申请原因</td><td>金额</td><td>已同意</td><td><button class="link">详情</button></td></tr>
+          <tr data-st="已完成"><td>订单号</td><td><div class="sq"></div></td><td>仅退款</td><td>申请原因</td><td>金额</td><td>已完成</td><td><button class="link">详情</button></td></tr>
+        </table>
+      </section>
+
+      <section class="page" id="members">
+        <div class="bar"><div class="search">搜索会员昵称 / 手机号</div><button class="btn" type="button">会员等级设置</button></div>
+        <table>
+          <tr><th>会员</th><th>等级</th><th>成长值</th><th>积分</th><th>累计消费</th><th>加入时间</th><th>操作</th></tr>
+          <tr><td>昵称</td><td>等级</td><td>成长值</td><td>积分</td><td>金额</td><td>时间</td><td><button class="link">详情</button><button class="link">调整积分</button></td></tr>
+          <tr><td>昵称</td><td>等级</td><td>成长值</td><td>积分</td><td>金额</td><td>时间</td><td><button class="link">详情</button><button class="link">调整积分</button></td></tr>
+          <tr><td>昵称</td><td>等级</td><td>成长值</td><td>积分</td><td>金额</td><td>时间</td><td><button class="link">详情</button><button class="link">调整积分</button></td></tr>
+          <tr><td>昵称</td><td>非会员</td><td>成长值</td><td>积分</td><td>金额</td><td>时间</td><td><button class="link">详情</button><button class="link">调整积分</button></td></tr>
+        </table>
+      </section>
+
+      <section class="page" id="service">
+        <div class="form">
+          <span>在线客服</span><input class="inp" placeholder="开启 / 关闭">
+          <span>客服电话</span><input class="inp" placeholder="电话号码">
+          <span>服务时间</span><input class="inp" placeholder="例如 9:00 — 21:00">
+          <span>常见问题</span><input class="inp" placeholder="问题与回答，可添加多条">
+          <span></span><div><button class="btn" type="button">保存</button></div>
+        </div>
+      </section>
       <p class="note">示例内容，方便先看页面和跳转。左边菜单可以切换。</p>
     </div>
   </div>
@@ -155,6 +205,26 @@ document.body.addEventListener("click", e => {
     cell.className = live ? "off" : "live";
     t.textContent = live ? "上架" : "下架";
   }
+  const shelf = e.target.closest(".shelf");
+  if (shelf) {
+    const cell = shelf.closest("tr").children[5];
+    const live = cell.textContent === "在售";
+    cell.textContent = live ? "已下架" : "在售";
+    cell.className = live ? "off" : "live";
+    shelf.textContent = live ? "上架" : "下架";
+  }
+});
+document.getElementById("afterFilters").onclick = e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  document.querySelectorAll("#afterFilters button").forEach(x => x.classList.toggle("on", x === b));
+  const st = b.dataset.st;
+  document.querySelectorAll("#after tr[data-st]").forEach(r => {
+    r.style.display = r.dataset.st === st ? "" : "none";
+  });
+};
+document.querySelectorAll("#after tr[data-st]").forEach(r => {
+  r.style.display = r.dataset.st === "待处理" ? "" : "none";
 });
 document.getElementById("orderFilters").onclick = e => {
   const b = e.target.closest("button");
