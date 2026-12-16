@@ -144,7 +144,8 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
         <div class="bar">
           <div class="search">搜索订单号</div>
           <div class="filters" id="afterFilters">
-            <button class="on" data-st="待处理">待处理</button>
+            <button class="on" data-st="全部">全部</button>
+            <button data-st="待处理">待处理</button>
             <button data-st="已同意">已同意</button>
             <button data-st="已拒绝">已拒绝</button>
             <button data-st="已完成">已完成</button>
@@ -220,12 +221,9 @@ document.getElementById("afterFilters").onclick = e => {
   document.querySelectorAll("#afterFilters button").forEach(x => x.classList.toggle("on", x === b));
   const st = b.dataset.st;
   document.querySelectorAll("#after tr[data-st]").forEach(r => {
-    r.style.display = r.dataset.st === st ? "" : "none";
+    r.style.display = (st === "全部" || r.dataset.st === st) ? "" : "none";
   });
 };
-document.querySelectorAll("#after tr[data-st]").forEach(r => {
-  r.style.display = r.dataset.st === "待处理" ? "" : "none";
-});
 document.getElementById("orderFilters").onclick = e => {
   const b = e.target.closest("button");
   if (!b) return;
