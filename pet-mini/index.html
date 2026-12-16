@@ -95,6 +95,26 @@
   .tabbar button.on .ico { color: #e07a48; }
   .empty { text-align: center; color: #b0aaa2; font-size: 13px; padding: 48px 16px; }
   .note { text-align: center; color: #c2bbb2; font-size: 11px; margin-top: 18px; }
+
+  .mcard { background: #3a2c24; color: #f3e0c8; border-radius: 16px; padding: 16px; margin-top: 4px; }
+  .mcard .top { display: flex; align-items: center; gap: 12px; }
+  .mcard .avatar { background: #6a5344; }
+  .mcard b { font-size: 16px; }
+  .mcard small { display: block; margin-top: 4px; opacity: .75; font-size: 12px; }
+  .bar { height: 8px; border-radius: 6px; background: #5a463a; margin-top: 16px; overflow: hidden; }
+  .bar i { display: block; width: 62%; height: 100%; background: #f0d3a8; border-radius: 6px; }
+  .growline { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; opacity: .8; }
+  .benefits { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+  .benefits .circle { width: 40px; height: 40px; }
+  .benefits span { font-size: 12px; color: #5e5952; }
+  .mcoupons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px 4px; }
+  .mcoupon { background: #f8e6d4; color: #e07a3d; border-radius: 10px; text-align: center; padding: 12px 4px; }
+  .mcoupon b { display: block; font-size: 15px; }
+  .mcoupon small { font-size: 11px; }
+  .joinbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 390px; padding: 10px 16px 16px; background: #f6f4f1; display: none; z-index: 6; }
+  .joinbar.on { display: block; }
+  .joinbar button { width: 100%; border: 0; background: #e8924f; color: #fff; border-radius: 24px; height: 46px; font-size: 16px; font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -171,6 +191,36 @@
     <div class="cart-item"><div class="radio"></div><div class="ph">商品图</div><div class="grow"><div>商品名称</div><div class="price">价格</div></div><div class="qty">− 1 +</div></div>
   </section>
 
+
+  <section class="view" id="member">
+    <div class="mcard">
+      <div class="top"><div class="avatar"></div><div><b>微信昵称</b><small>当前等级由后台配置</small></div></div>
+      <div class="bar"><i></i></div>
+      <div class="growline"><span>成长值</span><span>距下一等级</span></div>
+    </div>
+    <div class="panel">
+      <div class="hd"><b>会员权益</b><span>由后台配置</span></div>
+      <div class="benefits">
+        <div><div class="circle"></div><span>权益 1</span></div>
+        <div><div class="circle"></div><span>权益 2</span></div>
+        <div><div class="circle"></div><span>权益 3</span></div>
+        <div><div class="circle"></div><span>权益 4</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="hd"><b>会员专享券</b><span data-go="coupon">去领券 ›</span></div>
+      <div class="mcoupons">
+        <div class="mcoupon"><b>面额</b><small>使用门槛</small></div>
+        <div class="mcoupon"><b>面额</b><small>使用门槛</small></div>
+        <div class="mcoupon"><b>面额</b><small>使用门槛</small></div>
+      </div>
+    </div>
+    <div class="list">
+      <button data-go="points"><div class="sq"></div>积分明细<span class="arrow">›</span></button>
+      <button data-go="rules"><div class="sq"></div>会员规则<span class="arrow">›</span></button>
+    </div>
+  </section>
+
   <section class="view" id="plain"><div class="empty" id="plainText"></div></section>
 </div>
 
@@ -179,6 +229,7 @@
   <button data-tab="mall"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg></span>商城</button>
   <button data-tab="mine"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6.2" cy="10" rx="2" ry="2.6"/><ellipse cx="9.8" cy="6.3" rx="2" ry="2.6"/><ellipse cx="14.2" cy="6.3" rx="2" ry="2.6"/><ellipse cx="17.8" cy="10" rx="2" ry="2.6"/><path d="M12 11.2c-3 0-5.6 2.6-5.6 5.2 0 1.8 1.4 2.8 3 2.4 1-.3 1.7-.6 2.6-.6s1.6.3 2.6.6c1.6.4 3-.6 3-2.4 0-2.6-2.6-5.2-5.6-5.2Z"/></svg></span>我的</button>
 </nav>
+<div class="joinbar" id="joinbar"><button>开通 / 续费会员</button></div>
 <div class="checkout" id="checkout"><div class="radio"></div><span>全选</span><span class="sum">合计</span><button class="pay">去结算</button></div>
 
 <script>
@@ -198,14 +249,15 @@ function renderMall(cat) {
 }
 renderMall("全类");
 
-const titles = { home: "首页", mall: "商城", mine: "我的", coupon: "优惠券", cart: "购物车", member: "会员中心", orders: "全部订单", pay: "待付款", recv: "待收货", use: "待使用", after: "退换/售后", history: "浏览记录", service: "联系客服" };
+const titles = { home: "首页", mall: "商城", mine: "我的", coupon: "优惠券", cart: "购物车", member: "会员中心", points: "积分明细", rules: "会员规则", orders: "全部订单", pay: "待付款", recv: "待收货", use: "待使用", after: "退换/售后", history: "浏览记录", service: "联系客服" };
 const plain = {
-  member: "会员权益由后台配置。这里先留入口。",
   orders: "全部订单会显示在这里。",
   pay: "待付款的订单会显示在这里。",
   recv: "待收货的订单会显示在这里。",
   use: "已购买、还没使用的内容会显示在这里。",
   after: "退换和售后申请会显示在这里。",
+  points: "积分明细会显示在这里，内容由后台记录。",
+  rules: "会员规则由后台配置。",
   history: "浏览过的商品会显示在这里。",
   service: "联系客服的入口在这里。"
 };
@@ -221,6 +273,7 @@ function paint() {
   document.getElementById("nav").classList.toggle("show-back", id !== "home");
   document.getElementById("tabbar").classList.toggle("hide", !main || id === "cart");
   document.getElementById("checkout").classList.toggle("on", id === "cart");
+  document.getElementById("joinbar").classList.toggle("on", id === "member");
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
   window.scrollTo(0, 0);
 }
