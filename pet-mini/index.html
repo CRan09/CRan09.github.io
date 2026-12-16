@@ -24,6 +24,8 @@
   .pill { display: inline-block; margin-top: 12px; background: rgba(255,255,255,.28); border-radius: 12px; padding: 3px 10px; font-size: 12px; }
   .s2 { background: #d8894e; }
   .s3 { background: #c97b55; }
+  .s4 { background: #d4925a; }
+  .s5 { background: #c9844a; }
   .dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 5px; }
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
   .dots i.on { width: 14px; border-radius: 4px; background: #fff; }
@@ -106,8 +108,10 @@
         <div class="slide"><h2>活动标题</h2><p>活动内容由后台配置</p><span class="pill">左右划动查看</span></div>
         <div class="slide s2"><h2>新会员领券</h2><p>优惠券由后台发放</p><span class="pill">左右划动查看</span></div>
         <div class="slide s3"><h2>狗粮满减</h2><p>换活动不用改页面</p><span class="pill">左右划动查看</span></div>
+        <div class="slide s4"><h2>新品零食上架</h2><p>商品介绍由后台配置</p><span class="pill">左右划动查看</span></div>
+        <div class="slide s5"><h2>会员专享折扣</h2><p>一张介绍完自动换下一张</p><span class="pill">左右划动查看</span></div>
       </div>
-      <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+      <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="icons">
       <button data-go="mall" data-cat="狗粮"><div class="circle"></div><span>狗粮</span></button>
@@ -256,7 +260,7 @@ let idx = 0, startX = 0;
 const track = document.getElementById("track");
 const dots = [...document.querySelectorAll("#dots i")];
 function show(i) {
-  idx = (i + 3) % 3;
+  idx = (i + 5) % 5;
   track.style.transform = "translateX(" + (-idx * 100) + "%)";
   dots.forEach((d, n) => d.classList.toggle("on", n === idx));
 }
