@@ -48,6 +48,16 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
   .cards{flex-wrap:wrap}
   .stat{min-width:140px}
 }
+.upload-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.upload-btn{display:inline-flex;align-items:center;gap:6px;border:1px dashed #d8c6b5;background:#faf7f3;color:#666;border-radius:6px;padding:7px 14px;font-size:13px;cursor:pointer}
+.upload-btn:hover{border-color:#e07a48;color:#e07a48}
+.upload-btn input{display:none}
+.upload-preview{display:none;align-items:center;gap:10px}
+.upload-preview.on{display:flex}
+.upload-preview img{width:88px;height:44px;object-fit:cover;border-radius:5px;border:1px solid #e3d9cf}
+.upload-name{font-size:12px;color:#888;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
+.toast{display:inline-block;margin-left:12px;font-size:12px;color:#3a9d78}
 </style>
 </head>
 <body>
@@ -73,18 +83,29 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
           <div class="stat"><div class="t">待处理售后</div><div class="n">—</div></div>
           <div class="stat"><div class="t">会员数</div><div class="n">—</div></div>
         </div>
-        <div class="form">
-          <span>新建活动</span><input class="inp" placeholder="活动名称">
-          <span>轮播图片</span><div class="inp" style="color:#bbb">上传图片</div>
-          <span>展示时间</span><input class="inp" placeholder="开始时间 — 结束时间">
-          <span>点击跳转</span><input class="inp" placeholder="选择商品或优惠券">
-          <span></span><div><button class="btn" type="button">保存并上架</button></div>
+        <div class="form" id="bannerForm">
+          <span>新建活动</span><input class="inp" id="actName" placeholder="活动名称">
+          <span>轮播图片</span>
+          <div class="upload-wrap">
+            <label class="upload-btn">
+              <input type="file" id="bannerFile" accept="image/*">
+              <span>选择本地图片</span>
+            </label>
+            <div class="upload-preview" id="uploadPreview">
+              <img id="previewImg" alt="轮播预览">
+              <span class="upload-name" id="previewName"></span>
+              <button class="link" type="button" id="clearImg">清除</button>
+            </div>
+          </div>
+          <span>展示时间</span><input class="inp" id="actTime" placeholder="开始时间 — 结束时间">
+          <span>点击跳转</span><input class="inp" id="actTarget" placeholder="选择商品或优惠券">
+          <span></span><div><button class="btn" type="button" id="saveBanner">保存并上架</button><span class="toast" id="saveTip"></span></div>
         </div>
       </section>
 
       <section class="page" id="banners">
         <div class="bar"><div class="search">搜索活动名称</div><button class="btn" type="button" data-page="overview">+ 新建活动</button></div>
-        <table>
+        <table id="bannerTable">
           <tr><th>排序</th><th>图片</th><th>活动名称</th><th>跳转到</th><th>展示时间</th><th>状态</th><th>操作</th></tr>
           <tr><td>1</td><td><div class="thumb"></div></td><td>活动名称</td><td>商品 / 优惠券</td><td>开始 — 结束</td><td class="live">展示中</td><td><button class="link">编辑</button><button class="link toggle">下架</button></td></tr>
           <tr><td>2</td><td><div class="thumb"></div></td><td>活动名称</td><td>商品 / 优惠券</td><td>开始 — 结束</td><td class="live">展示中</td><td><button class="link">编辑</button><button class="link toggle">下架</button></td></tr>
@@ -232,6 +253,56 @@ document.getElementById("orderFilters").onclick = e => {
   document.querySelectorAll("#orders tr[data-st]").forEach(r => {
     r.style.display = (st === "全部" || r.dataset.st === st) ? "" : "none";
   });
+};
+
+let uploadedImgUrl = "";
+const bannerFile = document.getElementById("bannerFile");
+const uploadPreview = document.getElementById("uploadPreview");
+const previewImg = document.getElementById("previewImg");
+const previewName = document.getElementById("previewName");
+const saveTip = document.getElementById("saveTip");
+
+bannerFile.onchange = () => {
+  const file = bannerFile.files && bannerFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    uploadedImgUrl = ev.target.result;
+    previewImg.src = uploadedImgUrl;
+    previewName.textContent = file.name;
+    uploadPreview.classList.add("on");
+    saveTip.textContent = "";
+  };
+  reader.readAsDataURL(file);
+};
+
+document.getElementById("clearImg").onclick = () => {
+  uploadedImgUrl = "";
+  bannerFile.value = "";
+  previewImg.removeAttribute("src");
+  previewName.textContent = "";
+  uploadPreview.classList.remove("on");
+};
+
+document.getElementById("saveBanner").onclick = () => {
+  const name = document.getElementById("actName").value.trim() || "新建活动";
+  const time = document.getElementById("actTime").value.trim() || "开始 — 结束";
+  const target = document.getElementById("actTarget").value.trim() || "商品 / 优惠券";
+  const table = document.getElementById("bannerTable");
+  const idx = table.querySelectorAll("tr").length;
+  const tr = document.createElement("tr");
+  const thumbHtml = uploadedImgUrl ? `<div class="thumb"><img src="${uploadedImgUrl}" alt=""></div>` : `<div class="thumb"></div>`;
+  tr.innerHTML = `<td>${idx}</td><td>${thumbHtml}</td><td></td><td></td><td></td><td class="live">展示中</td><td><button class="link">编辑</button><button class="link toggle">下架</button></td>`;
+  tr.children[2].textContent = name;
+  tr.children[3].textContent = target;
+  tr.children[4].textContent = time;
+  table.appendChild(tr);
+  document.getElementById("actName").value = "";
+  document.getElementById("actTime").value = "";
+  document.getElementById("actTarget").value = "";
+  document.getElementById("clearImg").click();
+  saveTip.textContent = "已加入轮播活动列表";
+  show("banners");
 };
 </script>
 </body>
