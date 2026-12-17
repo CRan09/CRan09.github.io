@@ -122,19 +122,13 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
             <div class="time-custom" id="timeCustom">
               <div class="time-row" id="startPicker">
                 <span class="time-lab">开始</span>
-                <select class="time-sel" data-part="y"></select>
-                <select class="time-sel" data-part="m"></select>
-                <select class="time-sel" data-part="d"></select>
-                <select class="time-sel" data-part="h"></select>
-                <select class="time-sel" data-part="min"></select>
+                <input class="time-sel" type="date" data-part="date">
+                <select class="time-sel" data-part="slot"></select>
               </div>
               <div class="time-row" id="endPicker">
                 <span class="time-lab">结束</span>
-                <select class="time-sel" data-part="y"></select>
-                <select class="time-sel" data-part="m"></select>
-                <select class="time-sel" data-part="d"></select>
-                <select class="time-sel" data-part="h"></select>
-                <select class="time-sel" data-part="min"></select>
+                <input class="time-sel" type="date" data-part="date">
+                <select class="time-sel" data-part="slot"></select>
               </div>
             </div>
           </div>
@@ -430,49 +424,40 @@ const timeCustom = document.getElementById("timeCustom");
 const pad2 = n => String(n).padStart(2, "0");
 const fmtDate = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 
-function fillSelect(sel, from, to, suffix, val) {
+function fillSlots(sel, val) {
   sel.innerHTML = "";
-  for (let i = from; i <= to; i++) {
-    const o = document.createElement("option");
-    o.value = i;
-    o.textContent = (to >= 10 && from === 0 ? pad2(i) : i) + suffix;
-    sel.appendChild(o);
+  const slots = [];
+  for (let h = 0; h < 24; h++) {
+    slots.push(`${pad2(h)}:00`, `${pad2(h)}:30`);
   }
-  sel.value = Math.min(Math.max(val, from), to);
+  slots.push("23:59");
+  slots.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s;
+    o.textContent = s;
+    sel.appendChild(o);
+  });
+  sel.value = val;
 }
 
-function initPicker(id, dateObj, hour, min) {
+function initPicker(id, dateObj, slotVal) {
   const row = document.getElementById(id);
-  const y = row.querySelector('[data-part="y"]');
-  const m = row.querySelector('[data-part="m"]');
-  const d = row.querySelector('[data-part="d"]');
-  const h = row.querySelector('[data-part="h"]');
-  const mn = row.querySelector('[data-part="min"]');
-  const curY = dateObj.getFullYear();
-  fillSelect(y, curY, curY + 2, "年", curY);
-  fillSelect(m, 1, 12, "月", dateObj.getMonth() + 1);
-  const syncDays = () => {
-    const maxD = new Date(Number(y.value), Number(m.value), 0).getDate();
-    fillSelect(d, 1, maxD, "日", Number(d.value) || dateObj.getDate());
-  };
-  syncDays();
-  y.onchange = syncDays;
-  m.onchange = syncDays;
-  fillSelect(h, 0, 23, "点", hour);
-  fillSelect(mn, 0, 59, "分", min);
+  row.querySelector('[data-part="date"]').value = fmtDate(dateObj);
+  fillSlots(row.querySelector('[data-part="slot"]'), slotVal);
 }
 
 function readPicker(id) {
   const row = document.getElementById(id);
-  const v = p => row.querySelector(`[data-part="${p}"]`).value;
-  return `${v("y")}-${pad2(v("m"))}-${pad2(v("d"))} ${pad2(v("h"))}:${pad2(v("min"))}`;
+  const d = row.querySelector('[data-part="date"]').value || "不限";
+  const s = row.querySelector('[data-part="slot"]').value;
+  return `${d} ${s}`;
 }
 
 function resetPickers() {
   const now = new Date();
   const week = new Date(now.getTime() + 7 * 86400000);
-  initPicker("startPicker", now, 9, 0);
-  initPicker("endPicker", week, 23, 59);
+  initPicker("startPicker", now, "09:00");
+  initPicker("endPicker", week, "23:59");
 }
 resetPickers();
 
