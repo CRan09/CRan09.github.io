@@ -58,6 +58,11 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
 .upload-name{font-size:12px;color:#888;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thumb img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
 .sq img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.table-wrap{width:100%;overflow-x:auto;border-radius:8px;background:#fff}
+.sq.pick-img{display:inline-flex;align-items:center;justify-content:center;border:1px dashed #d8c6b5;background:#faf7f3;color:#b29d89;font-size:18px;line-height:1;cursor:pointer;position:relative;overflow:hidden;vertical-align:middle}
+.sq.pick-img:hover{border-color:#e07a48;color:#e07a48}
+.sq.pick-img input{display:none}
+.sq.pick-img.has-img{border-style:solid;border-color:#e3d9cf}
 .toast{display:inline-block;margin-left:12px;font-size:12px;color:#3a9d78}
 .time-col{display:flex;flex-direction:column;gap:8px}
 .time-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -203,14 +208,16 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
           </div>
           <span></span><div><button class="btn" type="button" id="saveProd">保存并上架</button><button class="link" type="button" id="cancelProd" style="margin-left:10px">取消</button></div>
         </div>
+        <div class="table-wrap">
         <table id="prodTable">
           <tr><th>图片</th><th>商品名称</th><th>分类</th><th>价格</th><th>库存</th><th>状态</th><th>操作</th></tr>
-          <tr><td><div class="sq"></div></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
-          <tr><td><div class="sq"></div></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
-          <tr><td><div class="sq"></div></td><td>商品名称</td><td>零食</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
-          <tr><td><div class="sq"></div></td><td>商品名称</td><td>用品</td><td>价格</td><td>库存</td><td class="off">已下架</td><td><button class="link">编辑</button><button class="link shelf">上架</button></td></tr>
-          <tr><td><div class="sq"></div></td><td>商品名称</td><td>用品</td><td>价格</td><td>库存</td><td class="off">已下架</td><td><button class="link">编辑</button><button class="link shelf">上架</button></td></tr>
+          <tr><td><label class="sq pick-img" title="点击上传或更换图片"><input type="file" accept="image/*" class="row-img-input"><span>+</span></label></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
+          <tr><td><label class="sq pick-img" title="点击上传或更换图片"><input type="file" accept="image/*" class="row-img-input"><span>+</span></label></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
+          <tr><td><label class="sq pick-img" title="点击上传或更换图片"><input type="file" accept="image/*" class="row-img-input"><span>+</span></label></td><td>商品名称</td><td>零食</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
+          <tr><td><label class="sq pick-img" title="点击上传或更换图片"><input type="file" accept="image/*" class="row-img-input"><span>+</span></label></td><td>商品名称</td><td>用品</td><td>价格</td><td>库存</td><td class="off">已下架</td><td><button class="link">编辑</button><button class="link shelf">上架</button></td></tr>
+          <tr><td><label class="sq pick-img" title="点击上传或更换图片"><input type="file" accept="image/*" class="row-img-input"><span>+</span></label></td><td>商品名称</td><td>用品</td><td>价格</td><td>库存</td><td class="off">已下架</td><td><button class="link">编辑</button><button class="link shelf">上架</button></td></tr>
         </table>
+        </div>
       </section>
 
       <section class="page" id="after">
@@ -379,6 +386,29 @@ document.getElementById("toggleProdForm").onclick = () => {
 document.getElementById("cancelProd").onclick = () => {
   prodForm.style.display = "none";
 };
+
+document.getElementById("prodTable").addEventListener("change", e => {
+  const input = e.target.closest(".row-img-input");
+  if (!input) return;
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const box = input.closest(".pick-img");
+  const reader = new FileReader();
+  reader.onload = ev => {
+    let img = box.querySelector("img");
+    if (!img) {
+      const sp = box.querySelector("span");
+      if (sp) sp.remove();
+      img = document.createElement("img");
+      img.alt = "商品图片";
+      box.appendChild(img);
+    }
+    img.src = ev.target.result;
+    box.classList.add("has-img");
+    box.title = "点击更换图片";
+  };
+  reader.readAsDataURL(file);
+});
 prodFile.onchange = () => {
   const file = prodFile.files && prodFile.files[0];
   if (!file) return;
@@ -405,7 +435,9 @@ document.getElementById("saveProd").onclick = () => {
   const stock = document.getElementById("prodStock").value.trim() || "库存";
   const table = document.getElementById("prodTable");
   const tr = document.createElement("tr");
-  const imgHtml = uploadedProdUrl ? `<div class="sq"><img src="${uploadedProdUrl}" alt=""></div>` : `<div class="sq"></div>`;
+  const imgHtml = uploadedProdUrl
+    ? `<label class="sq pick-img has-img" title="点击更换图片"><input type="file" accept="image/*" class="row-img-input"><img src="${uploadedProdUrl}" alt="商品图片"></label>`
+    : `<label class="sq pick-img" title="点击上传或更换图片"><input type="file" accept="image/*" class="row-img-input"><span>+</span></label>`;
   tr.innerHTML = `<td>${imgHtml}</td><td></td><td></td><td></td><td></td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td>`;
   tr.children[1].textContent = name;
   tr.children[2].textContent = cat;
