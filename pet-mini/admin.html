@@ -379,11 +379,43 @@ const prodFile = document.getElementById("prodFile");
 const prodPreview = document.getElementById("prodPreview");
 const prodPreviewImg = document.getElementById("prodPreviewImg");
 const prodPreviewName = document.getElementById("prodPreviewName");
+let editingProdRow = null;
+
+function openProdForm(row) {
+  editingProdRow = row || null;
+  document.getElementById("clearProdImg").click();
+  if (row) {
+    document.getElementById("prodName").value = row.children[1].textContent === "商品名称" ? "" : row.children[1].textContent;
+    document.getElementById("prodCat").value = row.children[2].textContent;
+    document.getElementById("prodPrice").value = row.children[3].textContent === "价格" ? "" : row.children[3].textContent;
+    document.getElementById("prodStock").value = row.children[4].textContent === "库存" ? "" : row.children[4].textContent;
+    const existingImg = row.querySelector("td:first-child img");
+    if (existingImg && existingImg.src) {
+      uploadedProdUrl = existingImg.src;
+      prodPreviewImg.src = uploadedProdUrl;
+      prodPreviewName.textContent = "当前图片";
+      prodPreview.classList.add("on");
+    }
+    document.getElementById("saveProd").textContent = "保存修改";
+  } else {
+    document.getElementById("prodName").value = "";
+    document.getElementById("prodPrice").value = "";
+    document.getElementById("prodStock").value = "";
+    document.getElementById("saveProd").textContent = "保存并上架";
+  }
+  prodForm.style.display = "grid";
+  prodForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 
 document.getElementById("toggleProdForm").onclick = () => {
-  prodForm.style.display = prodForm.style.display === "none" ? "grid" : "none";
+  if (prodForm.style.display !== "none" && !editingProdRow) {
+    prodForm.style.display = "none";
+  } else {
+    openProdForm(null);
+  }
 };
 document.getElementById("cancelProd").onclick = () => {
+  editingProdRow = null;
   prodForm.style.display = "none";
 };
 
@@ -433,23 +465,38 @@ document.getElementById("saveProd").onclick = () => {
   const cat = document.getElementById("prodCat").value;
   const price = document.getElementById("prodPrice").value.trim() || "价格";
   const stock = document.getElementById("prodStock").value.trim() || "库存";
-  const table = document.getElementById("prodTable");
-  const tr = document.createElement("tr");
   const imgHtml = uploadedProdUrl
     ? `<label class="sq pick-img has-img" title="点击更换图片"><input type="file" accept="image/*" class="row-img-input"><img src="${uploadedProdUrl}" alt="商品图片"></label>`
     : `<label class="sq pick-img" title="点击上传或更换图片"><input type="file" accept="image/*" class="row-img-input"><span>+</span></label>`;
-  tr.innerHTML = `<td>${imgHtml}</td><td></td><td></td><td></td><td></td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td>`;
-  tr.children[1].textContent = name;
-  tr.children[2].textContent = cat;
-  tr.children[3].textContent = price;
-  tr.children[4].textContent = stock;
-  table.appendChild(tr);
+  if (editingProdRow) {
+    editingProdRow.children[0].innerHTML = imgHtml;
+    editingProdRow.children[1].textContent = name;
+    editingProdRow.children[2].textContent = cat;
+    editingProdRow.children[3].textContent = price;
+    editingProdRow.children[4].textContent = stock;
+    editingProdRow = null;
+  } else {
+    const table = document.getElementById("prodTable");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${imgHtml}</td><td></td><td></td><td></td><td></td><td class="live">在售</td><td><button class="link edit-prod">编辑</button><button class="link shelf">下架</button></td>`;
+    tr.children[1].textContent = name;
+    tr.children[2].textContent = cat;
+    tr.children[3].textContent = price;
+    tr.children[4].textContent = stock;
+    table.appendChild(tr);
+  }
   document.getElementById("prodName").value = "";
   document.getElementById("prodPrice").value = "";
   document.getElementById("prodStock").value = "";
   document.getElementById("clearProdImg").click();
   prodForm.style.display = "none";
 };
+
+document.getElementById("prodTable").addEventListener("click", e => {
+  const btn = e.target.closest("button.link");
+  if (!btn || btn.textContent.trim() !== "编辑") return;
+  openProdForm(btn.closest("tr"));
+});
 
 let timeMode = "forever";
 const timeCustom = document.getElementById("timeCustom");
