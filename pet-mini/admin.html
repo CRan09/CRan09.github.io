@@ -57,6 +57,7 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
 .upload-preview img{width:88px;height:44px;object-fit:cover;border-radius:5px;border:1px solid #e3d9cf}
 .upload-name{font-size:12px;color:#888;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thumb img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
+.sq img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
 .toast{display:inline-block;margin-left:12px;font-size:12px;color:#3a9d78}
 </style>
 </head>
@@ -89,7 +90,7 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
           <div class="upload-wrap">
             <label class="upload-btn">
               <input type="file" id="bannerFile" accept="image/*">
-              <span>选择本地图片</span>
+              <span>+ 选择图片</span>
             </label>
             <div class="upload-preview" id="uploadPreview">
               <img id="previewImg" alt="轮播预览">
@@ -149,9 +150,27 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
       <section class="page" id="products">
         <div class="bar">
           <div class="search">搜索商品名称</div>
-          <div style="display:flex;gap:8px"><div class="search" style="width:120px">全部分类 ▾</div><button class="btn" type="button">+ 新增商品</button></div>
+          <div style="display:flex;gap:8px"><div class="search" style="width:120px">全部分类 ▾</div><button class="btn" type="button" id="toggleProdForm">+ 新增商品</button></div>
         </div>
-        <table>
+        <div class="form" id="prodForm" style="display:none;margin-bottom:14px">
+          <span>商品名称</span><input class="inp" id="prodName" placeholder="商品名称">
+          <span>商品分类</span><select class="inp" id="prodCat"><option>狗粮</option><option>零食</option><option>用品</option></select>
+          <span>价格 / 库存</span><div style="display:flex;gap:10px"><input class="inp" id="prodPrice" placeholder="价格"><input class="inp" id="prodStock" placeholder="库存"></div>
+          <span>商品图片</span>
+          <div class="upload-wrap">
+            <label class="upload-btn">
+              <input type="file" id="prodFile" accept="image/*">
+              <span>+ 选择图片</span>
+            </label>
+            <div class="upload-preview" id="prodPreview">
+              <img id="prodPreviewImg" alt="商品预览" style="width:44px;height:44px">
+              <span class="upload-name" id="prodPreviewName"></span>
+              <button class="link" type="button" id="clearProdImg">清除</button>
+            </div>
+          </div>
+          <span></span><div><button class="btn" type="button" id="saveProd">保存并上架</button><button class="link" type="button" id="cancelProd" style="margin-left:10px">取消</button></div>
+        </div>
+        <table id="prodTable">
           <tr><th>图片</th><th>商品名称</th><th>分类</th><th>价格</th><th>库存</th><th>状态</th><th>操作</th></tr>
           <tr><td><div class="sq"></div></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
           <tr><td><div class="sq"></div></td><td>商品名称</td><td>狗粮</td><td>价格</td><td>库存</td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td></tr>
@@ -303,6 +322,59 @@ document.getElementById("saveBanner").onclick = () => {
   document.getElementById("clearImg").click();
   saveTip.textContent = "已加入轮播活动列表";
   show("banners");
+};
+
+let uploadedProdUrl = "";
+const prodForm = document.getElementById("prodForm");
+const prodFile = document.getElementById("prodFile");
+const prodPreview = document.getElementById("prodPreview");
+const prodPreviewImg = document.getElementById("prodPreviewImg");
+const prodPreviewName = document.getElementById("prodPreviewName");
+
+document.getElementById("toggleProdForm").onclick = () => {
+  prodForm.style.display = prodForm.style.display === "none" ? "grid" : "none";
+};
+document.getElementById("cancelProd").onclick = () => {
+  prodForm.style.display = "none";
+};
+prodFile.onchange = () => {
+  const file = prodFile.files && prodFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    uploadedProdUrl = ev.target.result;
+    prodPreviewImg.src = uploadedProdUrl;
+    prodPreviewName.textContent = file.name;
+    prodPreview.classList.add("on");
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById("clearProdImg").onclick = () => {
+  uploadedProdUrl = "";
+  prodFile.value = "";
+  prodPreviewImg.removeAttribute("src");
+  prodPreviewName.textContent = "";
+  prodPreview.classList.remove("on");
+};
+document.getElementById("saveProd").onclick = () => {
+  const name = document.getElementById("prodName").value.trim() || "新商品";
+  const cat = document.getElementById("prodCat").value;
+  const price = document.getElementById("prodPrice").value.trim() || "价格";
+  const stock = document.getElementById("prodStock").value.trim() || "库存";
+  const table = document.getElementById("prodTable");
+  const tr = document.createElement("tr");
+  const imgHtml = uploadedProdUrl ? `<div class="sq"><img src="${uploadedProdUrl}" alt=""></div>` : `<div class="sq"></div>`;
+  tr.innerHTML = `<td>${imgHtml}</td><td></td><td></td><td></td><td></td><td class="live">在售</td><td><button class="link">编辑</button><button class="link shelf">下架</button></td>`;
+  tr.children[1].textContent = name;
+  tr.children[2].textContent = cat;
+  tr.children[3].textContent = price;
+  tr.children[4].textContent = stock;
+  table.appendChild(tr);
+  document.getElementById("prodName").value = "";
+  document.getElementById("prodPrice").value = "";
+  document.getElementById("prodStock").value = "";
+  document.getElementById("clearProdImg").click();
+  prodForm.style.display = "none";
 };
 </script>
 </body>
