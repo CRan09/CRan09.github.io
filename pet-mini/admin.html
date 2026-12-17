@@ -59,12 +59,15 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
 .thumb img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
 .sq img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
 .toast{display:inline-block;margin-left:12px;font-size:12px;color:#3a9d78}
-.time-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.time-wrap .inp{width:auto;min-width:150px}
+.time-col{display:flex;flex-direction:column;gap:8px}
+.time-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.time-pill{border:1px solid #e3d9cf;background:#fff;color:#666;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer}
+.time-pill:hover{border-color:#e07a48;color:#e07a48}
+.time-pill.on{border-color:#e07a48;background:#fbe6d6;color:#e07a48;font-weight:600}
+.time-custom{display:none;align-items:center;gap:8px;flex-wrap:wrap}
+.time-custom.on{display:flex}
+.time-custom .inp{width:auto;min-width:150px}
 .time-sep{color:#999;font-size:13px}
-.time-check{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#666;cursor:pointer;margin-left:6px}
-.time-quick{border:1px solid #e3d9cf;background:#fff;color:#666;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}
-.time-quick:hover{border-color:#e07a48;color:#e07a48}
 </style>
 </head>
 <body>
@@ -105,13 +108,20 @@ a, .link{color:#e07a48;margin-right:10px;text-decoration:none;cursor:pointer;bor
             </div>
           </div>
           <span>展示时间</span>
-          <div class="time-wrap">
-            <input class="inp" type="date" id="actStart">
-            <span class="time-sep">至</span>
-            <input class="inp" type="date" id="actEnd">
-            <button class="time-quick" type="button" data-days="7">7天</button>
-            <button class="time-quick" type="button" data-days="30">30天</button>
-            <label class="time-check"><input type="checkbox" id="actForever">长期展示</label>
+          <div class="time-col">
+            <div class="time-pills" id="timePills">
+              <button class="time-pill on" type="button" data-mode="forever">长期展示</button>
+              <button class="time-pill" type="button" data-mode="3">3天</button>
+              <button class="time-pill" type="button" data-mode="7">7天</button>
+              <button class="time-pill" type="button" data-mode="15">15天</button>
+              <button class="time-pill" type="button" data-mode="30">30天</button>
+              <button class="time-pill" type="button" data-mode="custom">自定义时间</button>
+            </div>
+            <div class="time-custom" id="timeCustom">
+              <input class="inp" type="date" id="actStart">
+              <span class="time-sep">至</span>
+              <input class="inp" type="date" id="actEnd">
+            </div>
           </div>
           <span>点击跳转</span><input class="inp" id="actTarget" placeholder="选择商品或优惠券">
           <span></span><div><button class="btn" type="button" id="saveBanner">保存并上架</button><span class="toast" id="saveTip"></span></div>
@@ -319,10 +329,17 @@ document.getElementById("clearImg").onclick = () => {
 
 document.getElementById("saveBanner").onclick = () => {
   const name = document.getElementById("actName").value.trim() || "新建活动";
-  const forever = document.getElementById("actForever").checked;
-  const s = document.getElementById("actStart").value;
-  const e = document.getElementById("actEnd").value;
-  const time = forever ? "长期展示" : (s || e ? `${s || "不限"} — ${e || "不限"}` : "开始 — 结束");
+  let time = "长期展示";
+  if (timeMode === "custom") {
+    const s = actStart.value;
+    const e = actEnd.value;
+    time = (s || e) ? `${s || "不限"} — ${e || "不限"}` : "自定义时间";
+  } else if (timeMode !== "forever") {
+    const days = Number(timeMode);
+    const now = new Date();
+    const end = new Date(now.getTime() + days * 86400000);
+    time = `${fmtDate(now)} — ${fmtDate(end)}（${days}天）`;
+  }
   const target = document.getElementById("actTarget").value.trim() || "商品 / 优惠券";
   const table = document.getElementById("bannerTable");
   const idx = table.querySelectorAll("tr").length;
@@ -334,11 +351,9 @@ document.getElementById("saveBanner").onclick = () => {
   tr.children[4].textContent = time;
   table.appendChild(tr);
   document.getElementById("actName").value = "";
-  document.getElementById("actStart").value = "";
-  document.getElementById("actEnd").value = "";
-  document.getElementById("actForever").checked = false;
-  document.getElementById("actStart").disabled = false;
-  document.getElementById("actEnd").disabled = false;
+  actStart.value = "";
+  actEnd.value = "";
+  setTimeMode("forever");
   document.getElementById("actTarget").value = "";
   document.getElementById("clearImg").click();
   saveTip.textContent = "已加入轮播活动列表";
@@ -398,26 +413,20 @@ document.getElementById("saveProd").onclick = () => {
   prodForm.style.display = "none";
 };
 
+let timeMode = "forever";
 const actStart = document.getElementById("actStart");
 const actEnd = document.getElementById("actEnd");
-const actForever = document.getElementById("actForever");
+const timeCustom = document.getElementById("timeCustom");
 const fmtDate = d => d.toISOString().slice(0, 10);
-actForever.onchange = () => {
-  actStart.disabled = actForever.checked;
-  actEnd.disabled = actForever.checked;
+function setTimeMode(mode) {
+  timeMode = mode;
+  document.querySelectorAll("#timePills .time-pill").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+  timeCustom.classList.toggle("on", mode === "custom");
+}
+document.getElementById("timePills").onclick = e => {
+  const b = e.target.closest(".time-pill");
+  if (b) setTimeMode(b.dataset.mode);
 };
-document.querySelectorAll(".time-quick").forEach(btn => {
-  btn.onclick = () => {
-    const days = Number(btn.dataset.days);
-    const now = new Date();
-    const end = new Date(now.getTime() + days * 86400000);
-    actForever.checked = false;
-    actStart.disabled = false;
-    actEnd.disabled = false;
-    actStart.value = fmtDate(now);
-    actEnd.value = fmtDate(end);
-  };
-});
 </script>
 </body>
 </html>
