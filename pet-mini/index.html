@@ -196,7 +196,7 @@
   <div class="nav" id="nav"><button class="back" id="back"><span class="chev">‹</span>返回</button><span id="title">首页</span><div class="capsule">•••　○</div></div>
 
   <section class="view on" id="home">
-    <form class="search" id="homeSearchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="homeSearch" type="search" placeholder="搜索狗粮、零食、用品"><button class="clr" type="button" aria-label="清除">×</button><button class="sbtn" type="submit">搜索</button></form>
+    <div class="search" id="homeSearchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="homeSearch" type="search" placeholder="搜索狗粮、零食、用品"><button class="clr" type="button" aria-label="清除">×</button><button class="sbtn" type="button">搜索</button></div>
     <div class="carousel" id="carousel">
       <div class="track" id="track">
         <div class="slide"><h2>活动标题</h2><p>活动内容由后台配置</p><span class="pill">左右划动查看</span></div>
@@ -219,7 +219,7 @@
   </section>
 
   <section class="view" id="mall">
-    <form class="search" id="mallSearchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mallSearch" type="search" placeholder="搜索狗粮、零食、用品"><button class="clr" type="button" aria-label="清除">×</button><button class="sbtn" type="submit">搜索</button></form>
+    <div class="search" id="mallSearchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mallSearch" type="search" placeholder="搜索狗粮、零食、用品"><button class="clr" type="button" aria-label="清除">×</button><button class="sbtn" type="button">搜索</button></div>
     <div class="cats" id="cats">
       <button class="cat on" data-cat="全类">全类</button>
       <button class="cat" data-cat="狗粮">狗粮</button>
@@ -476,18 +476,20 @@ document.querySelectorAll(".search .clr").forEach(btn => {
     btn.closest(".search").querySelector("input").focus();
   };
 });
-document.getElementById("homeSearchForm").onsubmit = e => {
-  e.preventDefault();
+function runHomeSearch() {
   const q = homeSearch.value.trim();
   syncSearch(q, false);
   document.querySelectorAll(".cat").forEach(c => c.classList.toggle("on", c.dataset.cat === "全类"));
   renderMall("全类", q);
   go("mall", true);
-};
-document.getElementById("mallSearchForm").onsubmit = e => {
-  e.preventDefault();
+}
+function runMallSearch() {
   syncSearch(mallSearch.value, true);
-};
+}
+document.querySelector("#homeSearchForm .sbtn").onclick = runHomeSearch;
+document.querySelector("#mallSearchForm .sbtn").onclick = runMallSearch;
+homeSearch.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runHomeSearch(); } });
+mallSearch.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runMallSearch(); } });
 renderMall("全类", "");
 
 const titles = { home: "首页", mall: "商城", mine: "我的", coupon: "优惠券", cart: "购物车", member: "会员中心", points: "积分明细", rules: "会员规则", orders: "我的订单", pay: "我的订单", recv: "我的订单", use: "我的订单", after: "退换/售后", history: "浏览记录", service: "联系客服", detail: "商品详情", confirm: "确认订单", address: "收货地址" };
