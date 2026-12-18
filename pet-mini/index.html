@@ -16,7 +16,16 @@
   .capsule { position: absolute; right: 12px; top: 8px; width: 78px; height: 28px; border-radius: 16px; border: 1px solid #e4dfd8; background: #fff; display: flex; align-items: center; justify-content: space-around; color: #333; font-size: 14px; }
   .view { display: none; padding: 4px 14px 12px; }
   .view.on { display: block; }
-  .search { background: #fff; border-radius: 18px; padding: 10px 14px; color: #b0aaa2; font-size: 13px; margin-bottom: 12px; }
+  .search { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 18px; padding: 4px 6px 4px 12px; margin-bottom: 12px; }
+  .search svg { width: 15px; height: 15px; color: #b0aaa2; flex: 0 0 auto; }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 13px; color: #3a352f; padding: 6px 0; }
+  .search input::placeholder { color: #b0aaa2; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search .clr { display: none; border: 0; background: #ede6dc; color: #8c847a; width: 18px; height: 18px; border-radius: 50%; font-size: 12px; line-height: 18px; text-align: center; cursor: pointer; flex: 0 0 auto; padding: 0; }
+  .search .clr.on { display: inline-block; }
+  .search .sbtn { border: 0; background: #e8924f; color: #fff; border-radius: 14px; padding: 5px 12px; font-size: 12px; cursor: pointer; flex: 0 0 auto; }
+  .empty-search { grid-column: 1 / -1; background: #fff; border-radius: 12px; padding: 28px 16px; text-align: center; color: #8c847a; font-size: 13px; }
+  .empty-search button { margin-top: 10px; border: 1px solid #e8924f; background: #fff; color: #e8924f; border-radius: 14px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
   .carousel { position: relative; height: 148px; border-radius: 16px; overflow: hidden; background: #e39a62; }
   .track { display: flex; height: 100%; transition: transform .35s ease; }
   .slide { min-width: 100%; padding: 26px 20px; color: #fff; }
@@ -187,7 +196,7 @@
   <div class="nav" id="nav"><button class="back" id="back"><span class="chev">‹</span>返回</button><span id="title">首页</span><div class="capsule">•••　○</div></div>
 
   <section class="view on" id="home">
-    <div class="search">搜索狗粮、用品</div>
+    <form class="search" id="homeSearchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="homeSearch" type="search" placeholder="搜索狗粮、零食、用品"><button class="clr" type="button" aria-label="清除">×</button><button class="sbtn" type="submit">搜索</button></form>
     <div class="carousel" id="carousel">
       <div class="track" id="track">
         <div class="slide"><h2>活动标题</h2><p>活动内容由后台配置</p><span class="pill">左右划动查看</span></div>
@@ -210,7 +219,7 @@
   </section>
 
   <section class="view" id="mall">
-    <div class="search">搜索狗粮、用品</div>
+    <form class="search" id="mallSearchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mallSearch" type="search" placeholder="搜索狗粮、零食、用品"><button class="clr" type="button" aria-label="清除">×</button><button class="sbtn" type="submit">搜索</button></form>
     <div class="cats" id="cats">
       <button class="cat on" data-cat="全类">全类</button>
       <button class="cat" data-cat="狗粮">狗粮</button>
@@ -429,13 +438,57 @@ const products = [
   { name: "商品名称", cat: "零食" },
   { name: "商品名称", cat: "用品" }
 ];
-const card = () => `<article class="card" data-go="detail"><div class="ph">商品图</div><div class="info"><div class="name">商品名称</div><div class="price">价格</div></div></article>`;
+const card = p => `<article class="card" data-go="detail"><div class="ph">商品图</div><div class="info"><div class="name">${p.name}</div><div class="price">价格<small style="color:#b0aaa2;font-weight:400;margin-left:6px">${p.cat}</small></div></div></article>`;
 document.getElementById("homeGrid").innerHTML = products.slice(0, 4).map(card).join("");
-function renderMall(cat) {
-  const list = products.filter(p => cat === "全类" || p.cat === cat);
-  document.getElementById("mallGrid").innerHTML = list.map(card).join("");
+let currentCat = "全类";
+let currentQuery = "";
+function renderMall(cat = currentCat, query = currentQuery) {
+  currentCat = cat;
+  currentQuery = query;
+  const q = query.trim().toLowerCase();
+  const list = products.filter(p => {
+    const catOk = cat === "全类" || p.cat === cat;
+    const qOk = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  const grid = document.getElementById("mallGrid");
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-search">没有找到「${q.replace(/</g, "&lt;")}」相关商品<br><button type="button" id="resetSearchBtn">清空搜索</button></div>`;
+    document.getElementById("resetSearchBtn").onclick = () => syncSearch("", true);
+    return;
+  }
+  grid.innerHTML = list.map(card).join("");
 }
-renderMall("全类");
+const homeSearch = document.getElementById("homeSearch");
+const mallSearch = document.getElementById("mallSearch");
+function syncSearch(val, rerender) {
+  homeSearch.value = val;
+  mallSearch.value = val;
+  document.querySelectorAll(".search .clr").forEach(btn => btn.classList.toggle("on", !!val));
+  if (rerender) renderMall(currentCat, val);
+}
+[homeSearch, mallSearch].forEach(inp => {
+  inp.addEventListener("input", () => syncSearch(inp.value, inp === mallSearch));
+});
+document.querySelectorAll(".search .clr").forEach(btn => {
+  btn.onclick = () => {
+    syncSearch("", true);
+    btn.closest(".search").querySelector("input").focus();
+  };
+});
+document.getElementById("homeSearchForm").onsubmit = e => {
+  e.preventDefault();
+  const q = homeSearch.value.trim();
+  syncSearch(q, false);
+  document.querySelectorAll(".cat").forEach(c => c.classList.toggle("on", c.dataset.cat === "全类"));
+  renderMall("全类", q);
+  go("mall", true);
+};
+document.getElementById("mallSearchForm").onsubmit = e => {
+  e.preventDefault();
+  syncSearch(mallSearch.value, true);
+};
+renderMall("全类", "");
 
 const titles = { home: "首页", mall: "商城", mine: "我的", coupon: "优惠券", cart: "购物车", member: "会员中心", points: "积分明细", rules: "会员规则", orders: "我的订单", pay: "我的订单", recv: "我的订单", use: "我的订单", after: "退换/售后", history: "浏览记录", service: "联系客服", detail: "商品详情", confirm: "确认订单", address: "收货地址" };
 const plain = {
@@ -486,8 +539,9 @@ document.body.addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (!b) return;
   if (b.dataset.cat) {
+    syncSearch("", false);
     document.querySelectorAll(".cat").forEach(c => c.classList.toggle("on", c.dataset.cat === b.dataset.cat));
-    renderMall(b.dataset.cat);
+    renderMall(b.dataset.cat, "");
   }
   go(b.dataset.go, ["mall"].includes(b.dataset.go));
 });
